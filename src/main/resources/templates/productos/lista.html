@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/header :: head}"></head>
+<body>
+
+<div th:replace="~{layout/header :: navbar}"></div>
+
+<main class="container mt-4">
+    <div th:if="${mensaje}" class="alert alert-success alert-dismissible">
+        <span th:text="${mensaje}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 style="color: var(--vino);"><i class="fas fa-box"></i> Productos</h2>
+
+        <a sec:authorize="hasRole('ADMIN')" href="/productos/nuevo" class="btn btn-vino">
+            <i class="fas fa-plus"></i> Nuevo Producto
+        </a>
+    </div>
+    
+    <div class="row">
+        <div th:each="p : ${productos}" class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div th:if="${p.imagenUrl}">
+                    <img th:src="@{${p.imagenUrl}}" style="width: 100%; height: 200px; object-fit: cover;">
+                </div>
+                <div th:unless="${p.imagenUrl}" class="text-center bg-light" style="height: 200px; line-height: 200px;">
+                    <i class="fas fa-tshirt fa-5x text-secondary"></i>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${p.nombre}">Nombre</h5>
+                    <p class="card-text text-muted" th:text="${p.descripcion}">Descripción</p>
+                    <p class="card-text">
+                        <strong>💰 Precio:</strong> $<span th:text="${p.precio}">0</span><br>
+                        <strong>📦 Stock:</strong> <span th:text="${p.stock}">0</span><br>
+                        <strong>📂 Categoría:</strong> <span th:text="${p.categoria?.nombre}">-</span>
+                    </p>
+                    <div class="d-flex gap-2 mt-3">
+
+                        <a sec:authorize="hasRole('ADMIN')" th:href="@{/productos/editar/{id}(id=${p.id})}" class="btn btn-warning btn-sm flex-grow-1">
+                            <i class="fas fa-edit"></i> Editar
+                        </a>
+
+                        <a sec:authorize="hasRole('ADMIN')" th:href="@{/productos/eliminar/{id}(id=${p.id})}" class="btn btn-danger btn-sm"
+                           onclick="return confirm('¿Eliminar este producto?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+
+                        <a th:href="@{/productos/ver/{id}(id=${p.id})}" class="btn btn-info btn-sm">
+                            <i class="fas fa-eye"></i> Ver
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:if="${productos.empty}" class="col-12">
+            <div class="alert alert-info text-center">No hay productos registrados.</div>
+        </div>
+    </div>
+</main>
+
+<footer class="text-center">
+    <div class="container">
+        <p>© 2026 Variedades M.C | 📞 7591-7174 / 7544-8442 | @Variedades10m.c</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

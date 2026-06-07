@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Categorías - Variedades M.C</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --vino: #6B1C2D; --dorado: #D4AF37; --oscuro: #1A1A1A; }
+        body { background-color: #F5F5F5; }
+        .navbar-custom { background-color: var(--oscuro); border-bottom: 3px solid var(--dorado); }
+        .navbar-brand { font-family: 'Impact', sans-serif; font-size: 28px; color: var(--vino) !important; }
+        .navbar-brand .mc-gold { color: var(--dorado); }
+        .btn-vino { background-color: var(--vino); color: white; border: none; }
+        .btn-vino:hover { background-color: var(--dorado); color: var(--oscuro); }
+        footer { background-color: var(--oscuro); color: white; padding: 20px 0; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-tshirt"></i> Variedades <span class="mc-gold">M.C</span>
+            <small>Exclusivos</small>
+        </a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" href="/productos">Productos</a></li>
+                <li class="nav-item"><a class="nav-link" href="/categorias">Categorías</a></li>
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a class="nav-link" href="/carrito"><i class="fas fa-shopping-cart"></i> Carrito</a>
+                </li>
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a class="nav-link" href="/logout">Cerrar Sesión</a>
+                </li>
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a class="nav-link" href="/login">Iniciar Sesión</a>
+                </li>
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a class="nav-link" href="/register">Registrarse</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div th:if="${mensaje}" class="alert alert-success alert-dismissible">
+        <span th:text="${mensaje}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 style="color: var(--vino);"><i class="fas fa-tags"></i> Categorías</h2>
+
+        <a sec:authorize="hasRole('ADMIN')" href="/categorias/nuevo" class="btn btn-vino">
+            <i class="fas fa-plus"></i> Nueva Categoría
+        </a>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr><th>ID</th><th>Nombre</th><th>Descripción</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="c : ${categorias}">
+                    <td th:text="${c.id}">1</td>
+                    <td th:text="${c.nombre}">Nombre</td>
+                    <td th:text="${c.descripcion}">Descripción</td>
+                    <td>
+
+                        <a sec:authorize="hasRole('ADMIN')" th:href="@{/categorias/editar/{id}(id=${c.id})}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit"></i> Editar
+                        </a>
+
+                        <a sec:authorize="hasRole('ADMIN')" th:href="@{/categorias/eliminar/{id}(id=${c.id})}" class="btn btn-danger btn-sm" 
+                           onclick="return confirm('¿Eliminar esta categoría?')">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${categorias.empty}">
+                    <td colspan="4" class="text-center">No hay categorías registradas</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+
+    <div class="mt-4 text-center" sec:authorize="hasRole('ADMIN')">
+        <a href="/admin/dashboard" class="btn btn-vino">
+            <i class="fas fa-arrow-left"></i> Volver al Dashboard
+        </a>
+    </div>
+</div>
+
+<footer class="text-center">
+    <div class="container">
+        <p>© 2026 Variedades M.C | 📞 7591-7174 / 7544-8442</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/header :: head}"></head>
+<body>
+
+<div th:replace="~{layout/header :: navbar}"></div>
+
+<main class="container mt-4">
+    <div th:if="${mensaje}" class="alert alert-success alert-dismissible">
+        <span th:text="${mensaje}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header" style="background-color: var(--vino); color: white;">
+            <h3><i class="fas fa-info-circle"></i> Detalle del Producto</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-5 text-center">
+                    <div th:if="${producto.imagenUrl}" class="bg-light p-3 rounded">
+                        <img th:src="@{${producto.imagenUrl}}" class="detalle-imagen" th:alt="${producto.nombre}">
+                    </div>
+                    <div th:unless="${producto.imagenUrl}" class="bg-light p-5 rounded">
+                        <i class="fas fa-tshirt fa-5x text-secondary"></i>
+                        <p class="mt-2">Sin imagen</p>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <h2 th:text="${producto.nombre}" style="color: var(--vino);">Nombre</h2>
+                    <p class="text-muted" th:text="${producto.descripcion}">Descripción</p>
+                    <hr>
+                    
+                    <div class="mb-3">
+                        <span class="precio-grande">$<span th:text="${producto.precio}">0</span></span>
+                    </div>
+                    
+                    <div th:if="${producto.stock > 0}" class="stock-disponible mb-3">
+                        <i class="fas fa-check-circle"></i> Stock disponible: <span th:text="${producto.stock}"></span> unidades
+                    </div>
+                    <div th:unless="${producto.stock > 0}" class="stock-agotado mb-3">
+                        <i class="fas fa-times-circle"></i> Producto agotado
+                    </div>
+                    
+                    <table class="table table-borderless">
+                        <tr><td><strong>👕 Talla:</strong></td><td th:text="${producto.talla ?: 'N/A'}"></td></tr>
+                        <tr><td><strong>🎨 Color:</strong></td><td th:text="${producto.color ?: 'N/A'}"></td></tr>
+                        <tr><td><strong>📂 Categoría:</strong></td><td th:text="${producto.categoria?.nombre}"></td></tr>
+                        <tr><td><strong>✍️ Texto personalizado:</strong></td><td th:text="${producto.textoPersonalizado ?: 'Ninguno'}"></td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer text-center">
+
+            <div sec:authorize="isAuthenticated() and !hasRole('ADMIN')" th:if="${producto.stock > 0}" class="mt-2">
+                <form th:action="@{/productos/agregar-carrito/{id}(id=${producto.id})}" method="post" class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label">Cantidad:</label>
+                        <input type="number" name="cantidad" value="1" min="1" max="5" class="form-control">
+                    </div>
+                    <div class="col-md-8 d-flex align-items-end">
+                        <button type="submit" class="btn btn-comprar w-100">
+                            <i class="fas fa-cart-plus"></i> Agregar al Carrito
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+
+            <div sec:authorize="isAuthenticated() and !hasRole('ADMIN')" class="mt-2">
+                <a href="/carrito" class="btn btn-carrito w-100">
+                    <i class="fas fa-shopping-cart"></i> Ver Carrito
+                </a>
+            </div>
+            
+
+            <a href="/productos" class="btn btn-secondary w-100 mt-2">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+            
+
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/productos/editar/{id}(id=${producto.id})}" class="btn btn-vino w-100 mt-2">
+                <i class="fas fa-edit"></i> Editar
+            </a>
+        </div>
+    </div>
+</main>
+
+<footer class="text-center">
+    <div class="container">
+        <p>© 2026 Variedades M.C | 📞 7591-7174 / 7544-8442 | @Variedades10m.c</p>
+    </div>
+</footer>
+
+<style>
+    .btn-comprar {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 5px;
+    }
+    .btn-comprar:hover {
+        background-color: #218838;
+    }
+    .btn-carrito {
+        background-color: #ffc107;
+        color: #000;
+        border: none;
+        padding: 10px;
+        border-radius: 5px;
+    }
+    .btn-carrito:hover {
+        background-color: #e0a800;
+    }
+    .detalle-imagen {
+        max-width: 100%;
+        max-height: 300px;
+        object-fit: contain;
+        border-radius: 15px;
+    }
+    .precio-grande {
+        font-size: 2rem;
+        font-weight: bold;
+        color: var(--vino);
+    }
+    .stock-disponible {
+        color: #28a745;
+        font-weight: bold;
+    }
+    .stock-agotado {
+        color: #dc3545;
+        font-weight: bold;
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

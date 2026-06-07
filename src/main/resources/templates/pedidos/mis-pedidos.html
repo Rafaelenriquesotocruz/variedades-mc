@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/header :: head}"></head>
+<body>
+
+<div th:replace="~{layout/header :: navbar}"></div>
+
+<main class="container mt-4">
+    <div th:if="${mensaje}" class="alert alert-success alert-dismissible">
+        <span th:text="${mensaje}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <h2 style="color: var(--vino);"><i class="fas fa-list-alt"></i> <span th:text="${titulo}">Mis Pedidos</span></h2>
+    
+    <ul class="nav nav-tabs mt-3" sec:authorize="!hasRole('ADMIN')">
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${seccion == 'activos'} ? 'active' : ''" href="/pedidos">
+                <i class="fas fa-clock"></i> Pedidos Activos
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${seccion == 'historial'} ? 'active' : ''" href="/pedidos/historial">
+                <i class="fas fa-history"></i> Historial
+            </a>
+        </li>
+    </ul>
+    
+    <ul class="nav nav-tabs mt-3" sec:authorize="hasRole('ADMIN')">
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${seccion == 'todos'} ? 'active' : ''" href="/pedidos/todos">
+                <i class="fas fa-chart-bar"></i> Todos los Pedidos
+            </a>
+        </li>
+    </ul>
+    
+    <div class="mt-4">
+        <div th:if="${pedidos.empty}" class="alert alert-info text-center">
+            <i class="fas fa-inbox fa-3x"></i>
+            <p class="mt-2">No hay pedidos en esta sección</p>
+            <a href="/productos" class="btn btn-vino">Ir a comprar</a>
+        </div>
+        
+        <div th:unless="${pedidos.empty}">
+            <div th:each="p : ${pedidos}" class="card mb-3 shadow-sm">
+                <div class="card-header" style="background-color: var(--vino); color: white;">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <span><strong>Pedido #<span th:text="${p.id}"></span></strong></span>
+                        <span>📅 Fecha: <span th:text="${p.fechaPedido}"></span></span>
+                        <span>
+                            <span th:if="${p.estado == 'PENDIENTE'}" class="estado-pendiente">⏳ PENDIENTE</span>
+                            <span th:if="${p.estado == 'PAGADO'}" class="estado-pagado">💰 PAGADO</span>
+                            <span th:if="${p.estado == 'ENVIADO'}" class="estado-enviado">📦 ENVIADO</span>
+                            <span th:if="${p.estado == 'ENTREGADO'}" class="estado-entregado">✅ ENTREGADO</span>
+                            <span th:if="${p.estado == 'CANCELADO'}" class="estado-cancelado">❌ CANCELADO</span>
+                            <span th:if="${p.estado == 'ARCHIVADO'}" class="estado-cancelado">📁 ARCHIVADO</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <p><strong>👤 Cliente:</strong> <span th:text="${p.clienteNombre}"></span></p>
+                            <p><strong>📍 Dirección:</strong> <span th:text="${p.clienteDireccion}"></span></p>
+                            <p><strong>📞 Teléfono:</strong> <span th:text="${p.clienteTelefono}"></span></p>
+                            <p><strong>💳 Método de pago:</strong> 
+                                <span th:if="${p.metodoPago == 'EFECTIVO'}" class="text-success">💰 Efectivo contra entrega</span>
+                                <span th:if="${p.metodoPago == 'TARJETA'}" class="text-info">💳 Tarjeta de crédito/débito</span>
+                                <span th:if="${p.metodoPago == 'TRANSFERENCIA'}" class="text-primary">🏦 Transferencia bancaria</span>
+                                <span th:unless="${p.metodoPago}" class="text-muted">No especificado</span>
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <h4 class="text-success">Total: $<span th:text="${p.total}">0</span></h4>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    <h6>📦 Productos:</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="d : ${p.detalles}">
+                                    <td th:text="${d.producto.nombre}">Producto</td>
+                                    <td th:text="${d.cantidad}">1</td>
+                                    <td>$<span th:text="${d.precioUnitario}">0</span></td>
+                                    <td>$<span th:text="${d.subtotal}">0</span></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-dark">
+                                    <td colspan="3" class="text-end"><strong>Total</strong></td>
+                                    <td><strong>$<span th:text="${p.total}">0</span></strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    
+                    <div sec:authorize="hasRole('ADMIN')" th:if="${p.estado != 'ARCHIVADO'}" class="mt-3 text-center">
+                        <div class="btn-group" role="group">
+                            <a th:href="@{/pedidos/estado/{id}/{estado}(id=${p.id}, estado='PENDIENTE')}" class="btn btn-warning btn-sm">⏳ Pendiente</a>
+                            <a th:href="@{/pedidos/estado/{id}/{estado}(id=${p.id}, estado='PAGADO')}" class="btn btn-info btn-sm">💰 Pagado</a>
+                            <a th:href="@{/pedidos/estado/{id}/{estado}(id=${p.id}, estado='ENVIADO')}" class="btn btn-secondary btn-sm">📦 Enviado</a>
+                            <a th:href="@{/pedidos/estado/{id}/{estado}(id=${p.id}, estado='ENTREGADO')}" class="btn btn-success btn-sm">✅ Entregado</a>
+                            <a th:href="@{/pedidos/estado/{id}/{estado}(id=${p.id}, estado='CANCELADO')}" class="btn btn-danger btn-sm" onclick="return confirm('¿Cancelar este pedido?')">❌ Cancelar</a>
+                            <a th:if="${p.estado == 'ENTREGADO' or p.estado == 'CANCELADO'}" 
+                               th:href="@{/pedidos/archivar/{id}(id=${p.id})}" 
+                               class="btn btn-dark btn-sm" 
+                               onclick="return confirm('¿Archivar este pedido?')">
+                                📁 Archivar
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div sec:authorize="hasRole('ADMIN')" th:if="${p.estado == 'ARCHIVADO'}" class="mt-3 text-center">
+                        <a th:href="@{/pedidos/restaurar/{id}(id=${p.id})}" class="btn btn-warning btn-sm" onclick="return confirm('¿Restaurar este pedido?')">
+                            <i class="fas fa-undo"></i> Restaurar
+                        </a>
+                    </div>
+                    
+                    <div th:if="${p.estado == 'ENTREGADO'}" class="mt-3 text-center text-success">
+                        <i class="fas fa-check-circle"></i> Pedido entregado - ¡Gracias por tu compra!
+                    </div>
+                    <div th:if="${p.estado == 'CANCELADO'}" class="mt-3 text-center text-danger">
+                        <i class="fas fa-times-circle"></i> Pedido cancelado
+                    </div>
+                    <div th:if="${p.estado == 'ARCHIVADO'}" class="mt-3 text-center text-secondary">
+                        <i class="fas fa-archive"></i> Pedido archivado
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="text-center">
+    <div class="container">
+        <p>© 2026 Variedades M.C | 📞 7591-7174 / 7544-8442 | @Variedades10m.c</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

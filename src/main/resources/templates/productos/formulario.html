@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${titulo}">Formulario</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --vino: #6B1C2D;
+            --dorado: #D4AF37;
+            --oscuro: #1A1A1A;
+        }
+        
+        body { background-color: #F5F5F5; }
+        
+        .navbar-custom {
+            background-color: var(--oscuro);
+            border-bottom: 3px solid var(--dorado);
+        }
+        
+        .navbar-brand {
+            font-family: 'Impact', sans-serif;
+            font-size: 28px;
+            color: var(--vino) !important;
+        }
+        .navbar-brand .mc-gold { color: var(--dorado); }
+        .navbar-brand small { font-size: 10px; color: #888; display: block; }
+        .nav-link { color: white !important; transition: all 0.3s; }
+        .nav-link:hover { color: var(--dorado) !important; }
+        
+        .btn-vino {
+            background-color: var(--vino);
+            color: white;
+            border: none;
+            padding: 8px 30px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .btn-vino:hover { background-color: var(--dorado); color: var(--oscuro); }
+        
+        .preview-imagen {
+            max-width: 200px;
+            max-height: 200px;
+            margin-top: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .card-header-custom {
+            background-color: var(--vino);
+            color: white;
+        }
+        
+        footer {
+            background-color: var(--oscuro);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 3px solid var(--dorado);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-tshirt"></i> Variedades 
+            <span class="mc-gold">M.C</span>
+            <small>Exclusivos</small>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" href="/productos">Productos</a></li>
+                <li class="nav-item"><a class="nav-link" href="/categorias">Categorías</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header card-header-custom">
+                    <h3 th:text="${titulo}"></h3>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/productos/guardar}" th:object="${producto}" method="post" enctype="multipart/form-data">
+                        <input type="hidden" th:field="*{id}">
+                        
+                        <div class="mb-3">
+                            <label>Nombre del producto *</label>
+                            <input type="text" th:field="*{nombre}" class="form-control" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label>Descripción</label>
+                            <textarea th:field="*{descripcion}" class="form-control" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Precio ($) *</label>
+                                <input type="number" step="0.01" th:field="*{precio}" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Stock *</label>
+                                <input type="number" th:field="*{stock}" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Talla</label>
+                                <select th:field="*{talla}" class="form-select">
+                                    <option value="">Seleccionar</option>
+                                    <option value="S">S</option>
+                                    <option value="M">M</option>
+                                    <option value="L">L</option>
+                                    <option value="XL">XL</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Color</label>
+                                <input type="text" th:field="*{color}" class="form-control" placeholder="Ej: Negro">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label>Categoría</label>
+                            <select th:field="*{categoria.id}" class="form-select">
+                                <option value="">Seleccionar categoría</option>
+                                <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nombre}"></option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label>Texto Personalizado (opcional)</label>
+                            <input type="text" th:field="*{textoPersonalizado}" class="form-control" 
+                                   placeholder="Ej: 'LIBRE COMO EL TOROCO'">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label>Imagen del Producto</label>
+                            <input type="file" name="imagenArchivo" class="form-control" accept="image/jpeg,image/png,image/jpg">
+                            <small class="text-muted">Formatos: JPG, PNG (máx. 10MB)</small>
+                            <div th:if="${producto.imagenUrl}" class="mt-2">
+                                <img th:src="@{${producto.imagenUrl}}" class="preview-imagen">
+                                <p class="small text-muted mt-1">Imagen actual: <span th:text="${producto.imagenNombre}"></span></p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label>Personalizaciones disponibles</label>
+                            <div th:each="pers : ${personalizaciones}" class="form-check">
+                                <input type="checkbox" th:value="${pers.id}" name="personalizacionIds" class="form-check-input">
+                                <label class="form-check-label" th:text="${pers.nombre} + ' (+$' + ${pers.costoAdicional} + ')'"></label>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-vino" th:text="${accion}">Guardar</button>
+                            <a href="/productos" class="btn btn-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center">
+    <div class="container">
+        <p>© 2026 Variedades M.C | 📞 7591-7174 / 7544-8442</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
